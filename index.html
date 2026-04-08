@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="pt-br" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feliz Calc - Ultra Violet</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap');
+        
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background: #070a13; 
+            color: #f8fafc; 
+            scroll-behavior: smooth; 
+        }
+        
+        /* Efeito de Vidro e Gradientes */
+        .glass { background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(16px); border: 1px solid rgba(139, 92, 246, 0.2); }
+        
+        .text-gradient {
+            @apply bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-500;
+        }
+
+        /* Inputs: Texto digitado em Azul/Roxo, Placeholder em Cinza */
+        .input-field { 
+            @apply w-full bg-slate-900/80 border border-slate-700 p-3 rounded-xl outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500 transition-all font-semibold;
+            color: #a78bfa; /* Texto roxo claro ao digitar */
+        }
+        .input-field::placeholder { color: #64748b; font-weight: 400; }
+
+        /* Botões com degradê */
+        .btn-gradient {
+            @apply bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white font-bold transition-all active:scale-95 shadow-lg shadow-purple-500/20;
+        }
+
+        .card-formula { @apply glass p-6 rounded-3xl border-t-2 border-purple-500/30 transition-all hover:border-blue-500/50 mb-8; }
+        
+        /* Sidebar */
+        #sidebar { transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        .nav-link { @apply flex items-center p-3 rounded-xl hover:bg-purple-600/10 hover:text-purple-400 transition-all cursor-pointer text-slate-400 font-medium; }
+        
+        .result-box { @apply mt-4 p-4 bg-purple-500/10 border-l-4 border-purple-500 rounded-r-xl text-purple-200 animate-pulse; }
+    </style>
+</head>
+<body class="overflow-x-hidden">
+
+    <div id="sidebar" class="fixed top-0 left-0 h-full w-72 bg-[#070a13] border-r border-purple-900/30 z-50 transform -translate-x-full shadow-2xl">
+        <div class="p-6">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-2xl font-bold text-gradient">Menu Feliz</h2>
+                <button onclick="toggleMenu()" class="text-purple-500 text-2xl">✕</button>
+            </div>
+            <nav class="space-y-2 overflow-y-auto h-[80vh] pr-2">
+                <a href="#cientifica" onclick="toggleMenu()" class="nav-link">📟 Calc. Científica</a>
+                <a href="#algebra" onclick="toggleMenu()" class="nav-link">⚡ Álgebra & Funções</a>
+                <a href="#sequencias" onclick="toggleMenu()" class="nav-link">📈 PA & PG</a>
+                <a href="#geometria" onclick="toggleMenu()" class="nav-link">📐 Geometria Plana</a>
+                <a href="#espacial" onclick="toggleMenu()" class="nav-link">📦 Geometria Espacial</a>
+                <a href="#trigo" onclick="toggleMenu()" class="nav-link">∿ Trigonometria</a>
+                <a href="#analitica" onclick="toggleMenu()" class="nav-link">📍 G. Analítica</a>
+                <a href="#combinatoria" onclick="toggleMenu()" class="nav-link">🎲 Combinatória</a>
+            </nav>
+        </div>
+    </div>
+
+    <button onclick="toggleMenu()" class="fixed top-5 left-5 z-40 btn-gradient p-3 rounded-full">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
+        </svg>
+    </button>
+
+    <main class="max-w-4xl mx-auto pt-20 pb-20 px-4">
+        
+        <header class="text-center mb-16">
+            <h1 class="text-6xl font-black tracking-tighter mb-2 text-gradient">Feliz<span class="text-white">Calc</span></h1>
+            <p class="text-purple-400/60 font-medium tracking-widest uppercase text-xs">The Blue-Purple Mathematic Suite</p>
+        </header>
+
+        <section id="cientifica" class="glass p-8 rounded-[3rem] mb-12 shadow-2xl border-purple-500/20">
+            <div id="sub-display" class="text-right text-purple-500/50 text-sm h-6 pr-4 mb-1"></div>
+            <input id="display" readonly class="w-full bg-transparent text-right text-6xl font-light py-4 outline-none text-gradient mb-6" placeholder="0">
+            
+            <div class="grid grid-cols-4 gap-3">
+                <button onclick="scientific('sin')" class="btn-calc bg-slate-800 text-purple-400 p-4 rounded-2xl text-xs font-bold hover:bg-slate-700">SIN</button>
+                <button onclick="scientific('cos')" class="btn-calc bg-slate-800 text-purple-400 p-4 rounded-2xl text-xs font-bold hover:bg-slate-700">COS</button>
+                <button onclick="scientific('log')" class="btn-calc bg-slate-800 text-purple-400 p-4 rounded-2xl text-xs font-bold hover:bg-slate-700">LOG</button>
+                <button onclick="clearDisplay()" class="btn-calc bg-red-500/20 text-red-400 p-4 rounded-2xl font-bold">AC</button>
+                
+                <button onclick="append('7')" class="btn-calc bg-slate-800/40 p-5 rounded-2xl text-xl hover:bg-purple-900/20">7</button>
+                <button onclick="append('8')" class="btn-calc bg-slate-800/40 p-5 rounded-2xl text-xl hover:bg-purple-900/20">8</button>
+                <button onclick="append('9')" class="btn-calc bg-slate-800/40 p-5 rounded-2xl text-xl hover:bg-purple-900/20">9</button>
+                <button onclick="append('/')" class="btn-calc bg-blue-600/20 text-blue-400 p-5 rounded-2xl text-xl">÷</button>
+
+                <button onclick="append('4')" class="btn-calc bg-slate-800/40 p-5 rounded-2xl text-xl hover:bg-purple-900/20">4</button>
+                <button onclick="append('5')" class="btn-calc bg-slate-800/40 p-5 rounded-2xl text-xl hover:bg-purple-900/20">5</button>
+                <button onclick="append('6')" class="btn-calc bg-slate-800/40 p-5 rounded-2xl text-xl hover:bg-purple-900/20">6</button>
+                <button onclick="append('*')" class="btn-calc bg-blue-600/20 text-blue-400 p-5 rounded-2xl text-xl">×</button>
+
+                <button onclick="append('1')" class="btn-calc bg-slate-800/40 p-5 rounded-2xl text-xl hover:bg-purple-900/20">1</button>
+                <button onclick="append('2')" class="btn-calc bg-slate-800/40 p-5 rounded-2xl text-xl hover:bg-purple-900/20">2</button>
+                <button onclick="append('3')" class="btn-calc bg-slate-800/40 p-5 rounded-2xl text-xl hover:bg-purple-900/20">3</button>
+                <button onclick="append('-')" class="btn-calc bg-blue-600/20 text-blue-400 p-5 rounded-2xl text-xl">-</button>
+
+                <button onclick="append('0')" class="btn-calc bg-slate-800/40 p-5 rounded-2xl text-xl hover:bg-purple-900/20">0</button>
+                <button onclick="append('.')" class="btn-calc bg-slate-800/40 p-5 rounded-2xl text-xl hover:bg-purple-900/20">.</button>
+                <button onclick="calculate()" class="btn-gradient p-5 rounded-2xl text-xl col-span-1">=</button>
+                <button onclick="append('+')" class="btn-calc bg-blue-600/20 text-blue-400 p-5 rounded-2xl text-xl">+</button>
+            </div>
+        </section>
+
+        <div id="algebra" class="card-formula">
+            <h3 class="text-xl font-bold mb-4 text-gradient">Equação do 2º Grau (Bhaskara)</h3>
+            <div class="grid grid-cols-3 gap-3">
+                <input id="b_a" type="number" placeholder="Valor de a" class="input-field">
+                <input id="b_b" type="number" placeholder="Valor de b" class="input-field">
+                <input id="b_c" type="number" placeholder="Valor de c" class="input-field">
+            </div>
+            <button onclick="solveBhaskara()" class="w-full mt-4 btn-gradient py-4 rounded-xl">CALCULAR RAÍZES</button>
+            <div id="res_bhas" class="hidden result-box"></div>
+        </div>
+
+        <div id="sequencias" class="card-formula">
+            <h3 class="text-xl font-bold mb-4 text-gradient">Progressão Aritmética (PA)</h3>
+            <div class="grid grid-cols-3 gap-3">
+                <input id="pa_a1" type="number" placeholder="Primeiro termo (a1)" class="input-field">
+                <input id="pa_r" type="number" placeholder="Razão (r)" class="input-field">
+                <input id="pa_n" type="number" placeholder="Posição (n)" class="input-field">
+            </div>
+            <button onclick="solvePA()" class="w-full mt-4 btn-gradient py-4 rounded-xl">ACHAR TERMO GERAL</button>
+            <div id="res_pa" class="hidden result-box"></div>
+        </div>
+
+        <div id="geometria" class="card-formula">
+            <h3 class="text-xl font-bold mb-4 text-gradient">Geometria Plana: Áreas</h3>
+            <div class="grid grid-cols-2 gap-3">
+                <input id="area_b" type="number" placeholder="Base / Raio" class="input-field">
+                <input id="area_h" type="number" placeholder="Altura" class="input-field">
+            </div>
+            <div class="grid grid-cols-3 gap-2 mt-4">
+                <button onclick="solveArea('T')" class="bg-blue-900/30 text-blue-400 border border-blue-500/30 p-3 rounded-xl text-xs font-bold">TRIÂNGULO</button>
+                <button onclick="solveArea('C')" class="bg-purple-900/30 text-purple-400 border border-purple-500/30 p-3 rounded-xl text-xs font-bold">CÍRCULO</button>
+                <button onclick="solveArea('R')" class="bg-indigo-900/30 text-indigo-400 border border-indigo-500/30 p-3 rounded-xl text-xs font-bold">RETÂNGULO</button>
+            </div>
+            <div id="res_area" class="hidden result-box"></div>
+        </div>
+
+        <div id="trigo" class="card-formula">
+            <h3 class="text-xl font-bold mb-4 text-gradient">Relações no Triângulo Retângulo</h3>
+            <div class="grid grid-cols-2 gap-3">
+                <input id="rel_m" type="number" placeholder="Projeção m" class="input-field">
+                <input id="rel_n" type="number" placeholder="Projeção n" class="input-field">
+            </div>
+            <button onclick="solveMetrics()" class="w-full mt-4 btn-gradient py-4 rounded-xl">CALCULAR H E A</button>
+            <div id="res_rel" class="hidden result-box"></div>
+        </div>
+
+        <div id="analitica" class="card-formula">
+            <h3 class="text-xl font-bold mb-4 text-gradient">Distância entre 2 Pontos (G. Analítica)</h3>
+            <div class="grid grid-cols-2 gap-3 mb-2">
+                <input id="ga_x1" type="number" placeholder="x1" class="input-field">
+                <input id="ga_y1" type="number" placeholder="y1" class="input-field">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <input id="ga_x2" type="number" placeholder="x2" class="input-field">
+                <input id="ga_y2" type="number" placeholder="y2" class="input-field">
+            </div>
+            <button onclick="solveGA()" class="w-full mt-4 btn-gradient py-4 rounded-xl">CALCULAR DISTÂNCIA</button>
+            <div id="res_ga" class="hidden result-box"></div>
+        </div>
+
+        <div id="combinatoria" class="card-formula">
+            <h3 class="text-xl font-bold mb-4 text-gradient">Combinatória & Probabilidade</h3>
+            <div class="grid grid-cols-2 gap-3 mb-4">
+                <input id="c_n" type="number" placeholder="n (total)" class="input-field">
+                <input id="c_p" type="number" placeholder="p (agrupar)" class="input-field">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="solveComb('A')" class="bg-blue-600/20 text-blue-400 border border-blue-500/50 py-3 rounded-xl font-bold">Arranjo</button>
+                <button onclick="solveComb('C')" class="bg-purple-600/20 text-purple-400 border border-purple-500/50 py-3 rounded-xl font-bold">Combinação</button>
+            </div>
+            <div id="res_comb" class="hidden result-box"></div>
+        </div>
+
+    </main>
+
+    <script>
+        function toggleMenu() {
+            const side = document.getElementById('sidebar');
+            side.classList.toggle('-translate-x-full');
+        }
+
+        // --- CALCULADORA ---
+        let disp = document.getElementById('display');
+        let sub = document.getElementById('sub-display');
+        function append(v) { disp.value += v; }
+        function clearDisplay() { disp.value = ''; sub.innerText = ''; }
+        function calculate() { 
+            try { 
+                sub.innerText = disp.value + " =";
+                disp.value = eval(disp.value); 
+            } catch { disp.value = 'Erro'; } 
+        }
+        function scientific(f) {
+            let v = parseFloat(disp.value) || 0;
+            if(f === 'sin') disp.value = Math.sin(v * Math.PI / 180).toFixed(4);
+            if(f === 'cos') disp.value = Math.cos(v * Math.PI / 180).toFixed(4);
+            if(f === 'log') disp.value = Math.log10(v).toFixed(4);
+            sub.innerText = f + "(" + v + ")";
+        }
+
+        // --- LÓGICA DAS FÓRMULAS ---
+        function showRes(id, text) {
+            const el = document.getElementById(id);
+            el.innerHTML = "✨ <b>Resultado:</b> " + text;
+            el.classList.remove('hidden');
+        }
+
+        function solveBhaskara() {
+            const a = parseFloat(document.getElementById('b_a').value);
+            const b = parseFloat(document.getElementById('b_b').value);
+            const c = parseFloat(document.getElementById('b_c').value);
+            const d = (b*b) - (4*a*c);
+            if(d < 0) return showRes('res_bhas', 'Δ = ' + d + '. Sem raízes reais.');
+            const x1 = (-b + Math.sqrt(d))/(2*a);
+            const x2 = (-b - Math.sqrt(d))/(2*a);
+            showRes('res_bhas', `x1 = ${x1.toFixed(2)} | x2 = ${x2.toFixed(2)} (Δ=${d})`);
+        }
+
+        function solvePA() {
+            const a1 = parseFloat(document.getElementById('pa_a1').value);
+            const r = parseFloat(document.getElementById('pa_r').value);
+            const n = parseFloat(document.getElementById('pa_n').value);
+            const an = a1 + (n - 1) * r;
+            showRes('res_pa', `O termo a${n} é <b>${an}</b>`);
+        }
+
+        function solveArea(tipo) {
+            const b = parseFloat(document.getElementById('area_b').value);
+            const h = parseFloat(document.getElementById('area_h').value) || 0;
+            let res = 0;
+            if(tipo === 'T') res = (b * h) / 2;
+            if(tipo === 'R') res = b * h;
+            if(tipo === 'C') res = Math.PI * Math.pow(b, 2);
+            showRes('res_area', res.toFixed(2) + " unidades de área");
+        }
+
+        function solveMetrics() {
+            const m = parseFloat(document.getElementById('rel_m').value);
+            const n = parseFloat(document.getElementById('rel_n').value);
+            const h = Math.sqrt(m * n);
+            const a = m + n;
+            showRes('res_rel', `Altura (h) = ${h.toFixed(2)} | Hipotenusa (a) = ${a}`);
+        }
+
+        function solveGA() {
+            const x1 = parseFloat(document.getElementById('ga_x1').value);
+            const y1 = parseFloat(document.getElementById('ga_y1').value);
+            const x2 = parseFloat(document.getElementById('ga_x2').value);
+            const y2 = parseFloat(document.getElementById('ga_y2').value);
+            const d = Math.sqrt(Math.pow(x2-x1, 2) + Math.pow(y2-y1, 2));
+            showRes('res_ga', `A distância é <b>${d.toFixed(2)}</b>`);
+        }
+
+        function fat(n) { return (n <= 1) ? 1 : n * fat(n - 1); }
+        function solveComb(tipo) {
+            const n = parseInt(document.getElementById('c_n').value);
+            const p = parseInt(document.getElementById('c_p').value);
+            const res = (tipo === 'A') ? fat(n) / fat(n - p) : fat(n) / (fat(p) * fat(n - p));
+            showRes('res_comb', `Resultado: <b>${res}</b>`);
+        }
+    </script>
+</body>
+</html>
